@@ -1509,6 +1509,26 @@ namespace Avalonia.Controls
             base.HandleResized(clientSize, reason);
         }
 
+        protected override void OnLoaded(RoutedEventArgs e)
+        {
+            var focusedElement = FocusManager.GetFocusedElement();
+
+            if (IsActive && (focusedElement is null || focusedElement == this))
+            {
+                if (Avalonia.Input.FocusManager.FindFirstFocusableElement(this) is { } firstFocusable)
+                {
+                    firstFocusable.Focus();
+                }
+                else
+                {
+                    Focusable = true;
+                    Focus();
+                }
+            }
+
+            base.OnLoaded(e);
+        }
+
         /// <summary>
         /// Raises the <see cref="Closing"/> event.
         /// </summary>

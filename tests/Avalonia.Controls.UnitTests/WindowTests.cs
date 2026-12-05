@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Reactive.Linq;
 using System.Threading.Tasks;
+using Avalonia.Automation.Peers;
+using Avalonia.Automation.Provider;
 using Avalonia.Controls.Chrome;
 using Avalonia.Controls.Platform;
 using Avalonia.Controls.Templates;
@@ -77,6 +79,43 @@ namespace Avalonia.Controls.UnitTests
 
                 Assert.True(window.IsVisible);
             }
+        }
+
+        [Fact]
+        public void Show_Should_Focus_First_Enabled_Control_When_First_TabStop_Is_Disabled()
+        {
+            using var app = UnitTestApplication.Start(TestServices.FocusableWindow);
+
+            var disabled = new Button { IsEnabled = false, Content = "Back" };
+            var enabled = new Button { Content = "Home" };
+            var window = new Window
+            {
+                Content = new StackPanel
+                {
+                    Children = { disabled, enabled }
+                }
+            };
+
+            window.Show();
+            Dispatcher.UIThread.RunJobs(null, TestContext.Current.CancellationToken);
+
+            Assert.Same(enabled, window.FocusManager.GetFocusedElement());
+        }
+
+        [Fact]
+        public void Show_Should_Focus_Window_And_Expose_Its_Peer_When_No_Child_Is_Focusable()
+        {
+            using var app = UnitTestApplication.Start(TestServices.FocusableWindow);
+
+            var window = new Window { Content = new TextBlock { Text = "Static content" } };
+            var peer = ControlAutomationPeer.CreatePeerForElement(window);
+            var rootProvider = peer.GetProvider<IRootProvider>();
+
+            window.Show();
+            Dispatcher.UIThread.RunJobs(null, TestContext.Current.CancellationToken);
+
+            Assert.Same(window, window.FocusManager.GetFocusedElement());
+            Assert.Same(peer, rootProvider?.GetFocus());
         }
 
         [Fact]

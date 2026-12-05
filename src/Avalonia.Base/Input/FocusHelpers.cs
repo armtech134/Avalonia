@@ -68,7 +68,7 @@ namespace Avalonia.Input
         public static bool IsPotentialTabStop(IInputElement? element)
         {
             if (element is InputElement inputElement)
-                return inputElement.IsTabStop;
+                return inputElement.IsTabStop && inputElement.IsEffectivelyEnabled;
 
             return false;
         }

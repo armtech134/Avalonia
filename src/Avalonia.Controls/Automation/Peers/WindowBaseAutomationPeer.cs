@@ -70,7 +70,7 @@ namespace Avalonia.Automation.Peers
             var oldFocus = _focus;
             var c = focus as Control;
             
-            _focus = Owner.IsVisualAncestorOf(c) ? c : null;
+            _focus = c == Owner || Owner.IsVisualAncestorOf(c) ? c : null;
             
             if (_focus != oldFocus)
             {

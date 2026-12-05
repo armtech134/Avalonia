@@ -855,6 +855,48 @@ namespace Avalonia.Base.UnitTests.Input
         }
 
         [Fact]
+        public void Get_First_Focusable_Element_Skips_Disabled_Elements()
+        {
+            using (UnitTestApplication.Start(TestServices.RealFocus))
+            {
+                var disabled = new Button { IsEnabled = false, Content = "disabled" };
+                var enabled = new Button { Content = "enabled" };
+                var container = new StackPanel
+                {
+                    Children =
+                    {
+                        disabled,
+                        enabled,
+                    }
+                };
+                var root = new TestRoot { Child = container };
+
+                Assert.Same(enabled, FocusManager.FindFirstFocusableElement(container));
+                Assert.Same(enabled, root.FocusManager.FindFirstFocusableElement());
+            }
+        }
+
+        [Fact]
+        public void Get_First_Focusable_Element_Returns_Null_When_All_TabStops_Are_Disabled()
+        {
+            using (UnitTestApplication.Start(TestServices.RealFocus))
+            {
+                var container = new StackPanel
+                {
+                    Children =
+                    {
+                        new Button { IsEnabled = false, Content = "disabled 1" },
+                        new Button { IsEnabled = false, Content = "disabled 2" },
+                    }
+                };
+                var root = new TestRoot { Child = container };
+
+                Assert.Null(FocusManager.FindFirstFocusableElement(container));
+                Assert.Null(root.FocusManager.FindFirstFocusableElement());
+            }
+        }
+
+        [Fact]
         public void Can_Get_Last_Focusable_Element()
         {
             using (UnitTestApplication.Start(TestServices.RealFocus))
