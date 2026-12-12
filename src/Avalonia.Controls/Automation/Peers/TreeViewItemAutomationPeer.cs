@@ -1,6 +1,7 @@
 using System;
 using Avalonia.Automation.Provider;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 
 namespace Avalonia.Automation.Peers;
 
@@ -18,6 +19,32 @@ public class TreeViewItemAutomationPeer : ItemsControlAutomationPeer,
     }
 
     public new TreeViewItem Owner => (TreeViewItem)base.Owner;
+
+    protected override string? GetNameCore()
+    {
+        var result = base.GetNameCore();
+        if (!string.IsNullOrWhiteSpace(result))
+            return result;
+
+        if (Owner.Header is string header)
+            return AccessText.RemoveAccessKeyMarker(header);
+
+        if (Owner.Header is Control headerControl)
+        {
+            result = GetOrCreate(headerControl).GetName();
+            if (string.IsNullOrWhiteSpace(result))
+                result = ContentControlAutomationPeer.GetFirstText(headerControl);
+        }
+
+        if (string.IsNullOrWhiteSpace(result) && Owner.HeaderPresenter?.Child is Control headerChild)
+        {
+            result = GetOrCreate(headerChild).GetName();
+            if (string.IsNullOrWhiteSpace(result))
+                result = ContentControlAutomationPeer.GetFirstText(headerChild);
+        }
+
+        return result;
+    }
 
     public ExpandCollapseState ExpandCollapseState => ToState(Owner.IsExpanded, Owner.ItemCount);
 

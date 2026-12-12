@@ -166,20 +166,17 @@ namespace Avalonia.FreeDesktop.AtSpi
             if (!string.IsNullOrEmpty(placeholderText))
                 attrs["placeholder-text"] = placeholderText;
 
-            var headingLevel = peer.GetHeadingLevel();
-            if (headingLevel > 0)
-                attrs["level"] = headingLevel.ToString(CultureInfo.InvariantCulture);
+            var level = peer.GetHeadingLevel();
+            if (level > 0)
+                attrs["level"] = level.ToString(CultureInfo.InvariantCulture);
 
-            if (peer is ControlAutomationPeer controlPeer)
-            {
-                var position = AutomationProperties.GetPositionInSet(controlPeer.Owner);
-                if (position > 0)
-                    attrs["posinset"] = position.ToString(CultureInfo.InvariantCulture);
+            var position = peer.GetPositionInSet();
+            if (position > 0)
+                attrs["posinset"] = position.ToString(CultureInfo.InvariantCulture);
 
-                var size = AutomationProperties.GetSizeOfSet(controlPeer.Owner);
-                if (size > 0)
-                    attrs["setsize"] = size.ToString(CultureInfo.InvariantCulture);
-            }
+            var size = peer.GetSizeOfSet();
+            if (size > 0)
+                attrs["setsize"] = size.ToString(CultureInfo.InvariantCulture);
 
             if (this is RootAtSpiNode { WindowImpl.Handle: { HandleDescriptor: "XID" } handle })
                 attrs["avalonia-window-handle"] = handle.Handle.ToInt64().ToString(CultureInfo.InvariantCulture);

@@ -269,6 +269,18 @@ namespace Avalonia.Automation.Peers
         public string GetName() => GetNameCore() ?? string.Empty;
 
         /// <summary>
+        /// Gets the ordinal position of this element within its set.
+        /// </summary>
+        /// <remarks>Maps to the Windows UI Automation PositionInSet property.</remarks>
+        public int GetPositionInSet() => GetPositionInSetCore();
+
+        /// <summary>
+        /// Gets the size of the set that contains this element.
+        /// </summary>
+        /// <remarks>Maps to the Windows UI Automation SizeOfSet property.</remarks>
+        public int GetSizeOfSet() => GetSizeOfSetCore();
+
+        /// <summary>
         /// Gets text that provides help for the element that is associated with this automation peer.
         /// </summary>
         /// <remarks>
@@ -641,6 +653,8 @@ namespace Avalonia.Automation.Peers
         protected virtual string? GetPlaceholderTextCore() => null;
         protected virtual AutomationLandmarkType? GetLandmarkTypeCore() => null;
         protected virtual int GetHeadingLevelCore() => 0;
+        protected virtual int GetPositionInSetCore() => AutomationProperties.AutomationPositionInSetDefault;
+        protected virtual int GetSizeOfSetCore() => AutomationProperties.AutomationSizeOfSetDefault;
         protected virtual string? GetItemTypeCore() => null;
         protected virtual string? GetItemStatusCore() => null;
         protected abstract AutomationPeer? GetParentCore();

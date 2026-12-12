@@ -11,6 +11,61 @@ namespace Avalonia.Controls.UnitTests.Automation;
 public class TreeViewItemAutomationPeerTests : ScopedTestBase
 {
     [Fact]
+    public void Name_Is_Header_Text()
+    {
+        var item = new TreeViewItem { Header = "Tree item" };
+        var peer = ControlAutomationPeer.CreatePeerForElement(item);
+
+        Assert.Equal("Tree item", peer.GetName());
+    }
+
+    [Fact]
+    public void Name_Uses_Header_Control_Text()
+    {
+        var item = new TreeViewItem { Header = new TextBlock { Text = "Tree item" } };
+        var peer = ControlAutomationPeer.CreatePeerForElement(item);
+
+        Assert.Equal("Tree item", peer.GetName());
+    }
+
+    [Fact]
+    public void Name_Uses_Text_In_Header_Visual_Tree()
+    {
+        var item = new TreeViewItem
+        {
+            Header = new StackPanel
+            {
+                Children = { new TextBlock { Text = "Tree item" } },
+            },
+        };
+        var peer = ControlAutomationPeer.CreatePeerForElement(item);
+
+        Assert.Equal("Tree item", peer.GetName());
+    }
+
+    [Fact]
+    public void Explicit_Automation_Name_Overrides_Header()
+    {
+        var item = new TreeViewItem { Header = "Tree item" };
+        AutomationProperties.SetName(item, "Accessible name");
+        var peer = ControlAutomationPeer.CreatePeerForElement(item);
+
+        Assert.Equal("Accessible name", peer.GetName());
+    }
+
+    [Fact]
+    public void Position_And_Size_Use_Explicit_Automation_Properties()
+    {
+        var item = new ListBoxItem();
+        AutomationProperties.SetPositionInSet(item, 2);
+        AutomationProperties.SetSizeOfSet(item, 4);
+        var peer = ControlAutomationPeer.CreatePeerForElement(item);
+
+        Assert.Equal(2, peer.GetPositionInSet());
+        Assert.Equal(4, peer.GetSizeOfSet());
+    }
+
+    [Fact]
     public void ExpandCollapseState_Is_LeafNode_For_Item_Without_Children()
     {
         var provider = GetProvider(new TreeViewItem { IsExpanded = true });

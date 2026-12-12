@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Linq;
+using Avalonia.Automation.Peers;
 using Avalonia.Collections;
 using Avalonia.Controls.Embedding;
 using Avalonia.Controls.Presenters;
@@ -1323,6 +1324,10 @@ namespace Avalonia.Controls.UnitTests
             Assert.Equal(1, GetItem(target, 0, 1).Level);
             Assert.Equal(1, GetItem(target, 0, 2).Level);
             Assert.Equal(2, GetItem(target, 0, 1, 0).Level);
+
+            var secondChild = GetItem(target, 0, 1);
+            Assert.Equal(2, ControlAutomationPeer.CreatePeerForElement(secondChild).GetPositionInSet());
+            Assert.Equal(3, ControlAutomationPeer.CreatePeerForElement(secondChild).GetSizeOfSet());
         }
 
         [Fact]

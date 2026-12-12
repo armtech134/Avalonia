@@ -39,7 +39,7 @@ namespace Avalonia.Automation.Peers
             }
         }
 
-        private static string? GetFirstText(Control content)
+        internal static string? GetFirstText(Control content)
         {
             foreach (var logical in content.GetSelfAndLogicalDescendants())
             {
